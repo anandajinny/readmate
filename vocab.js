@@ -124,9 +124,25 @@ function renderEntry(entry) {
   head.appendChild(el("div", "spacer"));
   head.appendChild(el("span", "date", entry.date || ""));
 
+  // Two-step inline confirm (no native confirm() — Chrome can suppress those,
+  // which silently blocks deletion). First click arms it; second deletes.
   const del = el("button", "delete", "Delete");
+  let armed = false;
+  let resetTimer = null;
   del.addEventListener("click", () => {
-    if (confirm(`Delete this entry for “${entry.term}”?`)) deleteEntry(entry.id);
+    if (armed) {
+      clearTimeout(resetTimer);
+      deleteEntry(entry.id);
+      return;
+    }
+    armed = true;
+    del.textContent = "Confirm delete";
+    del.classList.add("armed");
+    resetTimer = setTimeout(() => {
+      armed = false;
+      del.textContent = "Delete";
+      del.classList.remove("armed");
+    }, 3000);
   });
   head.appendChild(del);
 

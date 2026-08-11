@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ReadMate",
-  "version": "1.1",
+  "version": "1.2",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtQ+2ClNPlEQPA8wuztMtJFV2qYnApuVI8hfxQ6N0vCuXQqiwQvUCP766WEZ/V/fS+nTDVWq33XtHuI0nAMSG68ZAW4fwPFhecnLby23PvErzIXV+Ik5lWJLuOCP3uz8Dinf3VI84VZyTWIyxZWZSLxpdbbA+qluAr0sVEqqa10e5yQCsT1D+JNJxK+Yc0dSlplvT1DVqOjJuLGe9VGgrxoajxMGq8fNJQfswpckcV/9Ctx8mZatJQu2wOK00w0QyS00y0xZLKW1M3Rdeyl/6Wg9X+OW5LWlbWbJMntMOeLkcY7jGNQ2nmzyFgdUrjhCYiuiCydP02klWYi/XkEX6dQIDAQAB",
   "description": "Reading in English? Select any word or phrase to get its meaning in English + Korean, powered by Chrome's on-device AI, and auto-save it to your personal vocabulary. No accounts, no API keys, no server.",
   "minimum_chrome_version": "138",

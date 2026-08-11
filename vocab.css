@@ -380,6 +380,11 @@ main {
   background: rgba(179, 38, 30, 0.12);
   color: var(--danger);
 }
+.delete.armed {
+  background: #b3261e;
+  color: #fff;
+  font-weight: 600;
+}
 
 .meaning {
   margin: 8px 0 0;
