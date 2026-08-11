@@ -13,12 +13,12 @@ No accounts. No API keys. No server. Everything runs on your own computer.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/popup.png" alt="Instant meaning popup while reading" width="820">
+  <img src="https://raw.githubusercontent.com/anandajinny/readmate/main/docs/popup.png" alt="Instant meaning popup while reading" width="820">
   <br><em>Select a word while reading → instant English + your-language meaning (works on PDFs too).</em>
 </p>
 
 <p align="center">
-  <img src="docs/vocabulary.png" alt="Personal vocabulary page" width="820">
+  <img src="https://raw.githubusercontent.com/anandajinny/readmate/main/docs/vocabulary.png" alt="Personal vocabulary page" width="820">
   <br><em>Every lookup is auto-saved to your personal Vocabulary (search, review, delete).</em>
 </p>
 
