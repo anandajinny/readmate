@@ -39,17 +39,10 @@ No accounts. No API keys. No server. Everything runs on your own computer.
 
 ## Install
 
-### Option A — from a Release (recommended for sharing)
 1. Download **`readmate.zip`** from the [latest release](https://github.com/anandajinny/readmate/releases/latest).
 2. Unzip it → you get a `readmate-extension` folder.
 3. Open `chrome://extensions`, turn on **Developer mode** (top-right).
 4. Click **Load unpacked** and select the `readmate-extension` folder.
-
-### Option B — from source
-```bash
-git clone https://github.com/anandajinny/readmate.git
-```
-Then `chrome://extensions` → Developer mode → **Load unpacked** → select the cloned folder.
 
 ## First use
 
