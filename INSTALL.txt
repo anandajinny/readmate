@@ -1,0 +1,57 @@
+ReadMate — Installation Guide
+=============================
+
+WHAT IT IS
+ReadMate helps you read in English. Select any word or phrase on a page,
+right-click, and get its meaning in English + Korean instantly — then it's
+saved to your personal vocabulary list. Everything runs on your own computer
+using Chrome's built-in AI. No sign-up, no API key, no server.
+
+REQUIREMENTS
+- Google Chrome, version 138 or newer (desktop only — not mobile).
+- A reasonably capable computer (roughly 16GB+ RAM, or a GPU with 4GB+ VRAM).
+- The first time you use it, Chrome downloads the AI model once (a few minutes).
+  If your device isn't supported, ReadMate will tell you clearly.
+
+INSTALL (about 1 minute)
+1. Unzip this file. You'll get a folder named "readmate-extension".
+2. Open Chrome and go to:   chrome://extensions
+3. Turn ON "Developer mode" (toggle at the top-right).
+4. Click "Load unpacked" (top-left) and choose the "readmate-extension" folder.
+5. Done — the ReadMate icon appears in your toolbar.
+
+HOW TO USE
+- The very first time, ReadMate asks which language you want translations in
+  (English, Korean, Chinese, Japanese, Spanish, and more). Pick once — you can
+  change it later from the toolbar popup.
+- Select a word or phrase on any web page.
+- Right-click  ->  "Explain ... with ReadMate".
+- A small popup shows the meaning (English + your language). It is saved
+  automatically.
+- Click the ReadMate toolbar icon  ->  "Open Vocabulary" to browse everything
+  you've saved (search, review, delete).
+
+OPTIONAL — BACK UP TO YOUR OWN GOOGLE SHEET
+- Open the Vocabulary page  ->  click the (i) button  ->  follow the steps to
+  connect a Google Sheet. Each person uses their own Google account; after that,
+  new words sync to your sheet automatically.
+
+NOTES
+- Works best on normal web pages. On PDFs, Chrome only exposes the selected
+  text, so the surrounding sentence may not be captured. When the meaning looks
+  off for your context, paste the sentence into the box at the bottom of the
+  popup ("Explain in context") to get a context-aware meaning.
+- Your saved words live only in this browser on this computer. Use the Google
+  Sheet backup if you want a copy or to move between devices.
+
+-----------------------------------------------------------------------------
+한국어 요약
+1) 압축을 풀면 "readmate-extension" 폴더가 나옵니다.
+2) 크롬 주소창에 chrome://extensions 입력 → 우측 상단 "개발자 모드" 켜기.
+3) 좌측 상단 "압축해제된 확장 프로그램 로드" → "readmate-extension" 폴더 선택.
+4) 처음 사용할 때 번역 언어를 한 번 물어봅니다(나중에 변경 가능).
+5) 아무 웹페이지에서 단어/구를 드래그 → 우클릭 → "Explain ... with ReadMate".
+   뜻(영어+선택 언어)이 팝업으로 뜨고 자동 저장됩니다.
+* Chrome 138 이상, 데스크톱만 지원. 첫 사용 시 AI 모델 1회 다운로드.
+
+Enjoy! :)

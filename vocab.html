@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vocabulary — ReadMate</title>
+    <link rel="stylesheet" href="vocab.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">📖</span>
+        <h1>Vocabulary</h1>
+      </div>
+      <div class="actions">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search a term…"
+          autocomplete="off"
+        />
+        <button id="sheets" class="btn">Sync to Google Sheets</button>
+        <a id="openSheet" class="btn ghost" target="_blank" rel="noopener" title="Open the connected Google Sheet" hidden>Open Sheet ↗</a>
+        <button id="sheetsInfo" class="btn ghost icon" title="How to connect Google Sheets" aria-label="How to connect Google Sheets">ⓘ</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="stats" class="stats"></div>
+      <div id="syncStatus" class="sync-status" hidden></div>
+      <div id="empty" class="empty" hidden>
+        <p>No words saved yet.</p>
+        <p class="muted">
+          Select text on any page → right-click → “Explain … with ReadMate”.
+        </p>
+      </div>
+      <ul id="list" class="list"></ul>
+    </main>
+
+    <!-- Google Sheets setup / info modal -->
+    <div id="setupModal" class="modal-overlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+        <h2 id="modalTitle">Connect Google Sheets</h2>
+        <p class="modal-lead">
+          To automatically back up your words to Google Sheets,
+          <b>first create a Google Sheet</b>, then follow the steps below.
+        </p>
+        <ol class="steps">
+          <li>
+            Create a new <b>blank Google Sheet</b> — name it anything you like.
+            <a href="https://sheets.google.com/create" target="_blank" rel="noopener">
+              New sheet ↗
+            </a>
+          </li>
+          <li>In the sheet, open <b>Extensions → Apps Script</b>.</li>
+          <li>
+            Delete any existing code, <b>paste the code below</b>, and save (💾).
+            <div class="code-wrap">
+              <button id="copyCode" class="btn small">Copy code</button>
+              <pre id="scriptCode">Loading…</pre>
+            </div>
+          </li>
+          <li>
+            Top-right: <b>Deploy → New deployment → type: Web app</b>. Set
+            <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then
+            <b>Deploy</b> and authorize.
+            <div class="step-note">
+              If you see <b>“Google hasn't verified this app”</b>, that's normal —
+              it's your own script. Click <b>Advanced → Go to &lt;project&gt;
+              (unsafe) → Allow</b>.
+            </div>
+          </li>
+          <li>
+            Copy the <b>Web app URL</b> (ends with <code>/exec</code>) and paste it
+            below.
+          </li>
+        </ol>
+
+        <label class="url-label" for="urlInput">Web App URL (for syncing)</label>
+        <input
+          id="urlInput"
+          class="url-input"
+          type="url"
+          placeholder="https://script.google.com/macros/s/…/exec"
+          autocomplete="off"
+        />
+
+        <label class="url-label spaced" for="sheetUrlInput">
+          Google Sheet URL
+          <span class="muted">— for the “Open Sheet” button. Just copy it from
+          your sheet's address bar.</span>
+        </label>
+        <input
+          id="sheetUrlInput"
+          class="url-input"
+          type="url"
+          placeholder="https://docs.google.com/spreadsheets/d/…/edit"
+          autocomplete="off"
+        />
+        <div id="modalError" class="modal-error" hidden></div>
+
+        <div class="modal-actions">
+          <button id="modalCancel" class="btn ghost">Close</button>
+          <button id="modalSave" class="btn">Save &amp; connect</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="vocab.js"></script>
+  </body>
+</html>

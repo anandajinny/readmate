@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ReadMate</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --text: #1a1a1a;
+        --muted: #6b7280;
+        --border: rgba(0, 0, 0, 0.1);
+        --accent: #0b57d0;
+        --ok: #1e8e3e;
+        --warn: #e8710a;
+        --err: #b3261e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #202124;
+          --text: #e8eaed;
+          --muted: #9aa0a6;
+          --border: rgba(255, 255, 255, 0.12);
+          --accent: #8ab4f8;
+          --ok: #81c995;
+          --warn: #fbbc60;
+          --err: #f2b8b5;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        width: 280px;
+        margin: 0;
+        padding: 14px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 13px;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+      .head .logo { font-size: 20px; }
+      .head h1 { font-size: 15px; margin: 0; font-weight: 700; }
+      .hint { color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+      .status {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 10px; border: 1px solid var(--border);
+        border-radius: 8px; margin-bottom: 12px; line-height: 1.4;
+      }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+      .dot.ok { background: var(--ok); }
+      .dot.warn { background: var(--warn); }
+      .dot.err { background: var(--err); }
+      .status .txt { flex: 1; }
+      .btn {
+        display: block; width: 100%; text-align: center;
+        padding: 9px 12px; border: none; border-radius: 8px;
+        background: var(--accent); color: #fff; font-size: 13px;
+        font-weight: 600; cursor: pointer;
+      }
+      .btn:hover { filter: brightness(1.05); }
+      .lang-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 12px;
+      }
+      .lang-row select {
+        flex: none; padding: 6px 8px; border-radius: 8px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="head">
+      <span class="logo">📖</span>
+      <h1>ReadMate</h1>
+    </div>
+    <p class="hint">
+      Select text on any page → right-click → “Explain … with ReadMate”.
+    </p>
+    <div id="status" class="status">
+      <span class="dot" id="dot"></span>
+      <span class="txt" id="statusText">Checking on-device AI…</span>
+    </div>
+    <label class="lang-row" for="lang">
+      Translation language
+      <select id="lang"></select>
+    </label>
+    <button id="open" class="btn">Open Vocabulary</button>
+    <script src="popup.js"></script>
+  </body>
+</html>
