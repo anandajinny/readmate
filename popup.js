@@ -9,6 +9,7 @@ const langSelect = document.getElementById("lang");
 const LANGS = [
   { code: "KO", name: "Korean", label: "한국어 (Korean)" },
   { code: "ZH", name: "Chinese", label: "中文 (Chinese)" },
+  { code: "TW", name: "Traditional Chinese (Taiwan)", label: "繁體中文 (Taiwanese)" },
   { code: "JA", name: "Japanese", label: "日本語 (Japanese)" },
   { code: "ES", name: "Spanish", label: "Español (Spanish)" },
   { code: "VI", name: "Vietnamese", label: "Tiếng Việt (Vietnamese)" },

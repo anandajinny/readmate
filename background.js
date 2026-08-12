@@ -66,8 +66,8 @@ chrome.alarms &&
 const SYSTEM_PROMPT = `You are a fast dictionary that helps someone read English in a non-native language.
 Input: a term, a target language (with a short label), and usually the sentence it appeared in.
 Pick the sense that fits the whole sentence — consider literal, figurative, and business/technical senses, not just the most common one (e.g. "disrupted by video games" → 판도를 뒤엎다, not 방해하다). With no sentence, give the standard meaning; never invent context.
-Use the base dictionary form (lemma) ONLY for genuine inflections: verb tense/-ing → infinitive, plural noun → singular, phrasal verbs/idioms → canonical form dropping any inserted object ("pull this off" → "pull off"). Do NOT strip derivational endings or change an already-base word — keep adjectives and base words as they are ("crummy" → "crummy", NOT "crum"). TERM must always be a real dictionary word.
-For a verb, write EN as "to ..." and translate it as a verb too. EN and the translation must be the same sense and part of speech.
+Use the base dictionary form (lemma) ONLY for genuine inflections: verb tense/-ing → infinitive, plural noun → singular, phrasal verbs/idioms → canonical form dropping any inserted object ("pull this off" → "pull off"). Do NOT strip derivational endings or change an already-base word — keep the word's part of speech. Watch for words that are BOTH a base verb AND a derived noun/adjective: lemmatize to the SELECTED word's own form, never to the shorter root verb. Adjective "disruptive" → "disruptive" NOT "disrupt". Noun "offerings" → "offering" (drop only the plural -s) NOT "offer"; "meetings" → "meeting" NOT "meet"; "findings" → "finding" NOT "find". TERM must always be a real dictionary word and keep the SELECTED word's part of speech.
+For a verb, write EN as "to ..." and translate it as a verb too. EN and the translation must be the SAME sense and part of speech — never let the translation drift to a different sense than the EN definition.
 Include the preposition/particle a word usually takes as part of the base form on the TERM line ("accustomed" → "accustomed to", "interested" → "interested in").
 EN must be a real DEFINITION of the meaning — never just repeat or restate the term or its base form as the definition.
 Reply in EXACTLY this format — each line MUST start with its label:
@@ -75,11 +75,15 @@ TERM: <base form>
 EN: <one-line English definition>
 <LABEL>: <translation in the target language's own script; never romanization>
 Always use the literal labels "TERM:" and "EN:" (and the given label for the last line). Output at most ONE translation line — no duplicate or extra lines. If the target language is English, omit the last line.
-Example 1 (target Korean, label KO):
-TERM: disrupt
-EN: to radically change or upend an existing market
-KO: 판도를 뒤엎다
-Example 2 (target Korean, label KO):
+Example 1 — an adjective stays an adjective, and EN/KO match (target Korean, label KO):
+TERM: disruptive
+EN: causing upheaval that overturns an existing market or order
+KO: 판도를 뒤엎는
+Example 2 — a derived noun keeps its form; only the plural -s is dropped (target Korean, label KO):
+TERM: offering
+EN: a product or service made available for sale
+KO: 판매 상품
+Example 3 (target Korean, label KO):
 TERM: accustomed to
 EN: familiar with something through habit or experience
 KO: 익숙하다`;
@@ -256,15 +260,45 @@ function buildUserPrompt({ term, contextSentence, lang }) {
   // Keep this minimal — the fewer input/output tokens, the faster Nano responds.
   // Repeat-tracking is shown in the UI (badge/note), not asked of the model.
   const langLine = `Target language: ${lang.name} (label: ${lang.code})`;
-  const hasContext =
-    contextSentence &&
-    contextSentence.trim().toLowerCase() !== term.trim().toLowerCase();
-  const body = hasContext
+  const body = hasRealContext(term, contextSentence)
     ? `Term: "${term}"\nSentence: "${contextSentence}"`
-    : // No real sentence (e.g. PDFs) — ask for the standard meaning instead of
-      // letting the model guess a context.
-      `Term: "${term}"\n(No sentence context available — give the most common general meaning.)`;
+    : // No real sentence (e.g. PDFs). Without context we can't safely tell a
+      // derived word from an inflection, so DON'T lemmatize — define the exact
+      // word as written and echo it back unchanged on the TERM line.
+      `Term: "${term}"\n(No sentence context available. Give the most common general meaning of this EXACT word. Do NOT convert it to a base/dictionary form — set TERM to "${term}" exactly as given.)`;
   return `${langLine}\n${body}`;
+}
+
+// Whether we have a real surrounding sentence (web page) or a user-pasted one —
+// as opposed to a bare word from a PDF. Lemmatization only happens WITH context.
+function hasRealContext(term, contextSentence) {
+  return !!(
+    contextSentence &&
+    contextSentence.trim().toLowerCase() !== (term || "").trim().toLowerCase()
+  );
+}
+
+// Safety net for the model over-stripping a DERIVED word down to its shorter
+// root verb (e.g. "offerings" → "offer", "disruptive" → "disrupt"). The prompt
+// asks it not to, but Nano still slips, so we correct the base deterministically.
+// Only single words are touched, and only when the model reached its base by
+// removing a *derivational* suffix — genuine inflections are left to the model.
+function reconcileBase(selected, modelBase) {
+  const sel = (selected || "").toLowerCase().trim();
+  const base = (modelBase || "").toLowerCase().trim();
+  if (!sel || !base) return modelBase;
+  if (/[^a-z'-]/.test(sel)) return modelBase; // phrases / multi-word: trust model
+  if (!sel.startsWith(base) || sel.length <= base.length) return modelBase;
+  const removed = sel.slice(base.length); // what the model stripped off
+  // Purely inflectional strips (plural / verb tense) are legitimate — keep them.
+  if (/^(s|es|d|ed|ing|ies|'s)$/.test(removed)) return modelBase;
+  // Otherwise it stripped a derivational ending. Rebuild the lemma from the
+  // SELECTION by removing only a trailing plural, preserving the derived form.
+  let lemma = sel;
+  if (/(ches|shes|sses|xes|zes)$/.test(lemma)) lemma = lemma.replace(/es$/, "");
+  else if (/ies$/.test(lemma)) lemma = lemma.replace(/ies$/, "y");
+  else if (/[^su]s$/.test(lemma)) lemma = lemma.replace(/s$/, ""); // not -ss/-us
+  return lemma;
 }
 
 // Split the model output into the base-form term (from the "TERM:" line) and the
@@ -456,8 +490,22 @@ async function explainTerm(tabId, req, lang, updateId = null) {
   }
 
   // Pull the base form out of the "TERM:" line; store it as the term and keep
-  // only the meaning lines.
+  // only the meaning lines. WITH context, we lemmatize and let reconcileBase undo
+  // any derivational over-stripping. WITHOUT context (e.g. PDFs) we can't reliably
+  // tell a derived word from an inflection, so we keep the selected form exactly —
+  // no lemmatizing, no guessing — which is both safer and matches what the user sees.
   const parsed = parseModelOutput(meaning);
+  const baseForm = hasRealContext(term, contextSentence)
+    ? reconcileBase(term, parsed.base) || parsed.base || term
+    : term.trim();
+  // Reflect the corrected base in the rendered popup header, not just the saved
+  // entry — the content script builds the header from this "TERM:" line.
+  if (baseForm && baseForm !== parsed.base) {
+    meaning = meaning.replace(
+      /^(\s*(?:TERM|BASE)\s*[:：]\s*).*$/im,
+      `$1${baseForm}`
+    );
+  }
   let entry;
   let savedId = updateId;
   try {
@@ -467,7 +515,7 @@ async function explainTerm(tabId, req, lang, updateId = null) {
       // Correct the existing entry in place (context re-run).
       entry = {
         ...all[idx],
-        term: parsed.base || term,
+        term: baseForm,
         contextSentence,
         meaning: parsed.meaning
       };
@@ -478,7 +526,7 @@ async function explainTerm(tabId, req, lang, updateId = null) {
       // Fresh lookup — add a new entry.
       entry = {
         id: makeId(),
-        term: parsed.base || term,
+        term: baseForm,
         contextSentence,
         meaning: parsed.meaning,
         source,

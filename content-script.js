@@ -15,6 +15,7 @@
   const LANGS = [
     { code: "KO", name: "Korean", label: "한국어" },
     { code: "ZH", name: "Chinese", label: "中文" },
+    { code: "TW", name: "Traditional Chinese (Taiwan)", label: "繁體中文" },
     { code: "JA", name: "Japanese", label: "日本語" },
     { code: "ES", name: "Spanish", label: "Español" },
     { code: "VI", name: "Vietnamese", label: "Tiếng Việt" },
